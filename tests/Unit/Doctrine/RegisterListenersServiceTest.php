@@ -2,8 +2,6 @@
 
 namespace FOS\ElasticaBundle\Tests\Unit\Doctrine;
 
-use Doctrine\DBAL\Connection;
-use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ObjectManager;
 use FOS\ElasticaBundle\Doctrine\RegisterListenersService;
@@ -170,45 +168,7 @@ class RegisterListenersServiceTest extends TestCase
         $this->assertLessThan(1, microtime(true) - $time);
     }
 
-    public function testShouldRegisterDisableDebugLoggingByDefaultForEntityManager()
-    {
-        $dispatcher = $this->createDispatcherMock();
-        $dispatcher
-            ->expects($this->at(0))
-            ->method('addListener')
-            ->with(Events::PRE_FETCH_OBJECTS, $this->isInstanceOf(\Closure::class));
-        $dispatcher
-            ->expects($this->at(1))
-            ->method('addListener')
-            ->with(Events::PRE_INSERT_OBJECTS, $this->isInstanceOf(\Closure::class));
-
-        $service = new RegisterListenersService($dispatcher);
-
-        $configuration = $this->createMock(Configuration::class);
-        $connection = $this->createMock(Connection::class);
-        $connection
-            ->expects($this->once())
-            ->method('getConfiguration')
-            ->willReturn($configuration)
-        ;
-
-        $manager = $this->createMock(EntityManagerInterface::class);
-        $manager
-            ->expects($this->once())
-            ->method('getConnection')
-            ->willReturn($connection)
-        ;
-
-
-        $pager = $this->createPagerMock();
-
-        $service->register($manager, $pager, [
-            'clear_object_manager' => false,
-            'sleep' => 0,
-        ]);
-    }
-
-    public function testShouldNotRegisterDisableDebugLoggingIfOptionTrueForEntityManager()
+    public function testShouldIgnoreDebugLoggingOptionForEntityManager()
     {
         $dispatcher = $this->createDispatcherMock();
         $dispatcher
@@ -218,19 +178,19 @@ class RegisterListenersServiceTest extends TestCase
 
         $service = new RegisterListenersService($dispatcher);
 
+        // DBAL 4 n'a plus de SQL logger : il n'y a rien à désactiver pendant le populate.
         $manager = $this->createMock(EntityManagerInterface::class);
         $manager
             ->expects($this->never())
             ->method('getConnection')
         ;
 
-
         $pager = $this->createPagerMock();
 
         $service->register($manager, $pager, [
             'clear_object_manager' => false,
             'sleep' => 0,
-            'debug_logging' => true,
+            'debug_logging' => false,
         ]);
     }
 

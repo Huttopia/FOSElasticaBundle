@@ -12,7 +12,6 @@
 namespace FOS\ElasticaBundle\Doctrine;
 
 use Doctrine\ODM\MongoDB\DocumentManager;
-use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ObjectManager;
 use FOS\ElasticaBundle\Persister\Event\Events;
 use FOS\ElasticaBundle\Persister\Event\PersistEvent;
@@ -57,19 +56,6 @@ class RegisterListenersService
         if ($options['sleep']) {
             $this->addListener($pager, Events::POST_INSERT_OBJECTS, function() use ($options) {
                 usleep($options['sleep']);
-            });
-        }
-
-        if (false === $options['debug_logging'] && $manager instanceof EntityManagerInterface) {
-            $configuration = $manager->getConnection()->getConfiguration();
-            $logger = $configuration->getSQLLogger();
-
-            $this->addListener($pager, Events::PRE_FETCH_OBJECTS, function() use ($configuration) {
-                $configuration->setSQLLogger(null);
-            });
-
-            $this->addListener($pager, Events::PRE_INSERT_OBJECTS, function() use ($configuration, $logger) {
-                $configuration->setSQLLogger($logger);
             });
         }
 
